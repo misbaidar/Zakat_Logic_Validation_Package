@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Simulasi Rangkaian Pengecek Kewajiban Zakat</title>
+<style>
+:root{--bg:#f7f7f3;--card:#fff;--tx:#1d2420;--mu:#5d6b63;--bd:#d9ded9;--bd2:#ecf0ec;--ac:#1d6b4f;--ok:#1d6b4f;--no:#a53b2a;--eq:#2f64a8;--wn:#8a5a00;--wnbg:#fff4dc;--okbg:#e8f3ee;--nobg:#fbeae6;--ip:#fff}
+@media(prefers-color-scheme:dark){:root{--bg:#121613;--card:#1a201c;--tx:#e8ede9;--mu:#9aa89f;--bd:#33403a;--bd2:#242e28;--ac:#58c29a;--ok:#58c29a;--no:#e59a8b;--eq:#7fb3f0;--wn:#f0c36a;--wnbg:#3a2f12;--okbg:#16302a;--nobg:#3a1d18;--ip:#121613}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;padding:18px 16px 40px}
+main{max-width:820px;margin:0 auto}
+h1{font-size:1.32rem;line-height:1.3;margin:0 0 4px}
+h2{font-size:.95rem;margin:0 0 2px}
+.sub{color:var(--mu);margin:0 0 10px;font-size:.88rem}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:15px;margin-bottom:12px}
+.card > h2 + .sub{margin-bottom:12px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px 12px}
+@media(max-width:560px){.grid{grid-template-columns:1fr}}
+label{display:block;font-size:.78rem;color:var(--mu);margin-bottom:3px;letter-spacing:.01em}
+input[type=text],select{width:100%;padding:8px 10px;border:1px solid var(--bd);border-radius:7px;background:var(--ip);color:var(--tx);font:inherit;font-variant-numeric:tabular-nums}
+input[type=text]:focus,select:focus{outline:2px solid var(--ac);outline-offset:-1px}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:10px}
+button{padding:8px 14px;border:0;border-radius:7px;background:var(--ac);color:var(--bg);font:inherit;font-weight:600;cursor:pointer}
+button:hover{filter:brightness(1.08)}
+button.ghost{background:transparent;color:var(--tx);border:1px solid var(--bd);font-weight:500}
+button.ghost:hover{background:var(--bd2);filter:none}
+button.chip{background:transparent;color:var(--tx);border:1px solid var(--bd);font-weight:500;font-size:.82rem;padding:5px 10px;border-radius:999px}
+button.chip:hover{background:var(--bd2);filter:none}
+button.chip.on{border-color:var(--ac);background:var(--okbg);color:var(--ok);font-weight:600}
+.badge{font-size:.74rem;padding:2px 8px;border-radius:10px;border:1px solid var(--bd);color:var(--mu)}
+.switch{display:flex;align-items:center;gap:8px;margin-top:22px;font-size:.9rem}
+.switch input{width:18px;height:18px;accent-color:var(--ac)}
+#verdict{font-size:1.55rem;font-weight:700;margin:0;letter-spacing:-.01em}
+.yes{color:var(--ok)}.no{color:var(--no)}
+.why{margin:2px 0 12px;font-size:.9rem;color:var(--mu)}
+.conds{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px}
+@media(max-width:560px){.conds{grid-template-columns:1fr}}
+.cond{border:1px solid var(--bd);border-radius:9px;padding:8px 10px;display:flex;gap:8px;align-items:flex-start}
+.cond .mark{font-weight:700;font-size:1rem;line-height:1.2}
+.cond.t{border-color:var(--ok);background:var(--okbg)}
+.cond.f{border-color:var(--no);background:var(--nobg)}
+.cond.t .mark{color:var(--ok)}.cond.f .mark{color:var(--no)}
+.cond b{display:block;font-size:.85rem}
+.cond span{font-size:.76rem;color:var(--mu);display:block;font-variant-numeric:tabular-nums}
+table{width:100%;border-collapse:collapse;font-size:.88rem}
+td,th{padding:6px 8px;text-align:left;border-bottom:1px solid var(--bd2);vertical-align:top}
+tr:last-child td{border-bottom:0}
+td.n{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;text-align:right;white-space:nowrap}
+td.mono{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+th{font-size:.74rem;text-transform:uppercase;letter-spacing:.06em;color:var(--mu);font-weight:600}
+.dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px;vertical-align:baseline}
+.dot.on{background:var(--ok)}.dot.off{background:var(--no)}.dot.num{background:var(--mu)}
+.warn{background:var(--wnbg);color:var(--wn);border-radius:9px;padding:10px 12px;margin-top:12px;font-size:.87rem}
+.err{color:var(--no);font-size:.85rem;min-height:1.2em;margin-top:6px}
+small{color:var(--mu)}
+.cv{width:100%;height:auto;display:block}.cv text{fill:var(--tx);font:13px system-ui,sans-serif}.cv .sm{fill:var(--mu);font-size:12px}.cv .th{font-weight:600}
+.cv .val{fill:var(--tx);font-size:11px;font-family:ui-monospace,monospace}
+.cv .w{fill:none;stroke:var(--mu);stroke-width:1.5}.cv .w.on{stroke:var(--ok);stroke-width:2.5}.cv .w.off{stroke:var(--no);stroke-width:2.5}
+.cv .bx{fill:var(--card);stroke:var(--bd);stroke-width:1.2}.cv .bx.on{stroke:var(--ok);stroke-width:2.5}.cv .bx.off{stroke:var(--no);stroke-width:2.5}
+.cv .tv.on{fill:var(--ok)}.cv .tv.off{fill:var(--no)}.cv .tv{font-weight:600}
+.cv .lbl.on{fill:var(--ok)}.cv .lbl.off{fill:var(--no)}
+.slices{display:flex;gap:6px;overflow-x:auto;padding:2px 2px 6px;margin-top:4px}
+.sl{border:1px solid var(--bd);border-radius:8px;padding:5px 7px;min-width:82px;text-align:center;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;flex:0 0 auto}
+.sl .k{font-size:.62rem;color:var(--mu);letter-spacing:.04em}
+.sl .bits{font-size:.82rem;letter-spacing:.06em;margin:1px 0}
+.sl .bits .same{color:var(--ok)}.sl .bits .diff{color:var(--no)}
+.sl .who{font-size:.6rem;color:var(--mu);text-transform:uppercase;letter-spacing:.05em}
+.sl .st{display:inline-block;font-size:.62rem;font-weight:700;border-radius:5px;padding:1px 5px;margin-top:2px}
+.sl .st.gt{background:var(--okbg);color:var(--ok)}.sl .st.eq{background:#e6eef9;color:var(--eq)}.sl .st.lt{background:var(--nobg);color:var(--no)}
+@media(prefers-color-scheme:dark){.sl .st.eq{background:#1b2b40}}
+.dl{display:grid;grid-template-columns:auto 1fr auto;gap:8px 10px;align-items:center;font-size:.82rem;margin-top:6px}
+.dl .bar{height:9px;border-radius:5px;background:var(--bd2);position:relative;overflow:hidden}
+.dl .bar i{position:absolute;left:0;top:0;bottom:0;border-radius:5px;background:var(--ac);opacity:.75}
+.dl .v{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.78rem;color:var(--mu)}
+.note{font-size:.82rem;color:var(--mu);margin:8px 0 0;line-height:1.5}
+.presets{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 12px}
+details{margin-top:8px}summary{cursor:pointer;font-size:.85rem;color:var(--mu)}
+</style></head><body><main>
+
+<h1>Simulasi Rangkaian Pengecek Kewajiban Zakat</h1>
+<p class="sub">Ketik aset, utang, nisab, dan haul. Lihat keputusan, sinyal tiap tahap, dan bagian mana yang memblokir. Satuan: rupiah (bilangan bulat). Mesin hitung: <span class="badge" id="eng">memuat Python…</span></p>
+
+<div class="card">
+  <h2>Contoh dari Tabel 1 artikel</h2>
+  <p class="sub">Klik satu kasus; semua kolom terisi sendiri (m = 36, N = Rp 215.900.000).</p>
+  <div class="presets" id="presets"></div>
+
+  <div class="grid">
+    <div><label for="N">N — nisab (Rp)</label><input type="text" id="N" inputmode="numeric" value="215.900.000">
+      <div class="row" style="margin-top:6px;gap:6px">
+        <button class="chip" data-n="215900000" type="button">Emas 85 g</button>
+        <button class="chip" data-n="91681728" type="button">Pendapatan BAZNAS 2026</button>
+      </div>
+    </div>
+    <div><label for="m">Lebar bus m (bit)</label><select id="m"><option>16</option><option>32</option><option selected>36</option><option>64</option></select>
+      <p class="note" id="range"></p>
+    </div>
+    <div><label for="A">A — aset (Rp)</label><input type="text" id="A" inputmode="numeric" value="300.000.000"></div>
+    <div><label for="D">D — utang jatuh tempo (Rp)</label><input type="text" id="D" inputmode="numeric" value="40.000.000"></div>
+    <div><div class="switch"><input type="checkbox" id="H" checked><label for="H" style="margin:0;font-size:.9rem;color:var(--tx)">HAUL = 1 (satu tahun hijriah sudah lewat)</label></div></div>
+  </div>
+  <div class="row"><button id="go">Hitung</button><button id="reset" class="ghost" type="button">Kosongkan A dan D</button></div>
+  <div class="err" id="err"></div>
+</div>
+
+<div class="card">
+  <h2>Keputusan</h2>
+  <p class="sub">Tiga syarat digabung dengan AND. Satu syarat gagal, keputusan menjadi 0.</p>
+  <p id="verdict">—</p>
+  <p id="why" class="why"></p>
+  <div class="conds" id="conds"></div>
+  <table><tbody id="sig"></tbody></table>
+  <div id="trap"></div>
+</div>
+
+<div class="card">
+  <h2>Peta sinyal di rangkaian</h2>
+  <p class="sub">Gambar 1 artikel. Warna kabel mengikuti nilai sinyal saat ini.</p>
+  <svg class="cv" viewBox="0 0 680 356" role="img" aria-label="Diagram rangkaian: subtractor, comparator, gerbang AND. Warna kabel mengikuti nilai sinyal.">
+  <defs><marker id="ah" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M2 1L8 5L2 9" fill="none" stroke="context-stroke" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></marker></defs>
+  <rect class="bx" x="30" y="62" width="80" height="28" rx="4"/><text class="th" x="70" y="80" text-anchor="middle">A (aset)</text><text class="val" id="vA" x="70" y="103" text-anchor="middle">—</text>
+  <rect class="bx" x="30" y="112" width="80" height="28" rx="4"/><text class="th" x="70" y="130" text-anchor="middle">D (utang)</text><text class="val" id="vD" x="70" y="155" text-anchor="middle">—</text>
+  <rect class="bx" x="335" y="222" width="100" height="28" rx="4"/><text class="th" x="385" y="240" text-anchor="middle">N (nisab)</text><text class="val" id="vN" x="385" y="265" text-anchor="middle">—</text>
+  <rect class="bx" x="30" y="300" width="80" height="28" rx="4"/><text class="th" x="70" y="318" text-anchor="middle">HAUL</text>
+  <line class="w" x1="110" y1="76" x2="138" y2="76" marker-end="url(#ah)"/><line class="w" x1="110" y1="126" x2="138" y2="126" marker-end="url(#ah)"/>
+  <rect id="bS" class="bx" x="140" y="55" width="130" height="110" rx="8"/><text class="th" x="205" y="88" text-anchor="middle">Subtractor</text><text class="sm" x="205" y="108" text-anchor="middle">W = A − D</text><text class="tv" id="cW" x="205" y="138" text-anchor="middle">—</text>
+  <line class="w" x1="270" y1="110" x2="313" y2="110" marker-end="url(#ah)"/><text class="sm" x="292" y="100" text-anchor="middle">W</text>
+  <rect id="bC" class="bx" x="315" y="55" width="140" height="110" rx="8"/><text class="th" x="385" y="88" text-anchor="middle">Comparator</text><text class="sm" x="385" y="108" text-anchor="middle">G = 1 jika W ≥ N</text><text class="tv" id="cG" x="385" y="138" text-anchor="middle">—</text>
+  <line class="w" x1="385" y1="220" x2="385" y2="167" marker-end="url(#ah)"/>
+  <path id="wC" class="w" d="M205 53 V34 H485 V95 H503" marker-end="url(#ah)"/><text class="sm lbl" id="tC" x="345" y="24" text-anchor="middle">C_out</text>
+  <line id="wG" class="w" x1="455" y1="110" x2="503" y2="110" marker-end="url(#ah)"/><text class="sm lbl" id="tG" x="470" y="102" text-anchor="middle">G</text>
+  <path id="wH" class="w" d="M110 314 H495 V125 H503" marker-end="url(#ah)"/><text class="sm lbl" id="tH" x="300" y="306" text-anchor="middle">HAUL</text>
+  <path id="bA" d="M505 85 H527 A25 25 0 0 1 527 135 H505 Z" style="fill:var(--card);stroke:var(--mu);stroke-width:1.5"/><text class="th" x="529" y="115" text-anchor="middle">AND</text>
+  <line id="wO" class="w" x1="552" y1="110" x2="583" y2="110" marker-end="url(#ah)"/>
+  <rect id="bO" class="bx" x="585" y="92" width="70" height="36" rx="4"/><text class="th" x="620" y="107" text-anchor="middle">WAJIB</text><text class="tv" id="cO" x="620" y="123" text-anchor="middle">—</text>
+  </svg>
+  <p class="note">Hijau = sinyal bernilai 1, merah = bernilai 0, abu-abu = bilangan (A, D, N, W). C_out = 1 berarti A ≥ D; G = 1 berarti W ≥ N; WAJIB = C_out AND G AND HAUL.</p>
+</div>
+
+<div class="card">
+  <h2>Perbandingan per potongan 4 bit</h2>
+  <p class="sub">Comparator bekerja pada s = m/4 potongan 4 bit, dari potongan paling kiri (paling signifikan). Hijau = bit sama, merah = bit beda.</p>
+  <div class="slices" id="slices"></div>
+  <p class="note">GT = potongan W lebih besar dari potongan N; EQ = sama; LT = lebih kecil. Rangkaian menelusuri dari kiri: potongan pertama yang tidak EQ menentukan G.</p>
+</div>
+
+<div class="card">
+  <h2>Biaya dan waktu model gerbang</h2>
+  <table><tbody id="stat"></tbody></table>
+  <div class="dl" id="delays"></div>
+  <p class="note">Model gerbang mengikuti Gambar 1–3 artikel: gerbang multi-input dihitung satu, delay tiap gerbang = 1. Batang menunjukkan kapan tiap sinyal siap, relatif terhadap WAJIB.</p>
+</div>
+
+<p class="note">Halaman ini alat bantu belajar dari artikel, bukan deskripsi perangkat keras. Model Python berjalan di browser (Pyodide); bila gagal dimuat, versi JavaScript dipakai dan menghasilkan keluaran yang sama.</p>
+
+<script src="https://cdn.jsdelivr.net/npm/pyodide@0.26.4/pyodide.js"></script>
+<script>
+const PY=`import json
+def zakat(A,D,N,haul,m):
+    A,D,N=int(A),int(D),int(N); cnt=[0]
+    def g(f,*i):
+        cnt[0]+=1; return (f(*[x[0] for x in i]),1+max(x[1] for x in i))
+    NOT=lambda a:g(lambda x:1-x,a); XOR=lambda a,b:g(lambda x,y:x^y,a,b)
+    XNOR=lambda a,b:g(lambda x,y:1-(x^y),a,b)
+    AND=lambda *a:g(lambda *x:int(all(x)),*a); OR=lambda *a:g(lambda *x:int(any(x)),*a)
+    bit=lambda v,i:((v>>i)&1,0)
+    c=(1,0); W=[]
+    for i in range(m):
+        a=bit(A,i); b=NOT(bit(D,i)); x=XOR(a,b)
+        W.append(XOR(x,c)); c=OR(AND(a,b),AND(c,x))
+    e=[XNOR(W[j],bit(N,j)) for j in range(m)]
+    gr=[AND(W[j],NOT(bit(N,j))) for j in range(m)]
+    s=m//4; EQ=[]; GT=[]
+    for k in range(s):
+        b=[4*k+3,4*k+2,4*k+1,4*k]
+        EQ.append(AND(*[e[j] for j in b]))
+        GT.append(OR(gr[b[0]],AND(e[b[0]],gr[b[1]]),AND(e[b[0]],e[b[1]],gr[b[2]]),AND(e[b[0]],e[b[1]],e[b[2]],gr[b[3]])))
+    t=[GT[s-1]]+[AND(*[EQ[j] for j in range(s-1,k,-1)],GT[k]) for k in range(s-2,-1,-1)]+[AND(*EQ)]
+    G=OR(*t); out=AND(c,G,(haul,0))
+    W_=sum(w[0]<<i for i,w in enumerate(W))
+    return json.dumps(dict(W=str(W_),cout=c[0],G=G[0],wajib=out[0],gates=cnt[0],d_cout=c[1],d_g=G[1],d_wajib=out[1],slices=[[EQ[k][0],GT[k][0]] for k in range(s)],plain=int(A>=D and A-D>=N and haul==1)))
+`;
+const $=id=>document.getElementById(id);
+const fmt=v=>BigInt(v).toLocaleString('id-ID');
+const parse=s=>{const t=String(s).trim().replace(/[\s_]/g,'');if(!/^[0-9]+(\.[0-9]{3})*$/.test(t))throw new Error('Masukkan bilangan bulat rupiah, misalnya 215.900.000. Tanda minus, desimal, dan huruf tidak dipakai.');return BigInt(t.replace(/\./g,''))};
+
+const CASES=[
+  [1,'Di atas nisab',300000000,40000000,1],
+  [2,'Di bawah nisab',200000000,40000000,1],
+  [3,'Utang lebih besar (wrap)',60000000,90000000,1],
+  [4,'Tepat nisab',215900000,0,1],
+  [5,'Satu rupiah di bawah',215899999,0,1],
+  [6,'Utang sampai nisab',300000000,84100000,1],
+  [7,'Utang satu rupiah lebih',300000000,84100001,1],
+  [8,'Haul belum',300000000,40000000,0],
+  [9,'Nol',0,0,1],
+  [10,'Skala penuh',68719476735,0,1]
+];
+const NISAB=[215900000,215900000,215900000,215900000,215900000,215900000,215900000,215900000,215900000,215900000];
+let activeCase=1;
+
+let py=null;
+function jsModel(A,D,N,h,m){
+  const M=1n<<BigInt(m),W=(A+(M-1n-D)+1n)%M,cout=(A+(M-1n-D)+1n)>=M?1:0,G=W>=N?1:0,s=m/4;
+  const slices=[];
+  for(let k=0;k<s;k++){
+    const shift=BigInt(4*k),mask=15n;
+    const w=(W>>shift)&mask, n=(N>>shift)&mask;
+    slices.push([w===n?1:0, w>n?1:0]);
+  }
+  return{W:W.toString(),cout,G,wajib:cout&G&h,gates:9*m+6*s+2,d_cout:2*m+2,d_g:2*m+5,d_wajib:2*m+6,slices,plain:+(A>=D&&A-D>=N&&h==1)};
+}
+function setPresets(){
+  $('presets').innerHTML=CASES.map(c=>'<button class="chip" type="button" data-case="'+c[0]+'">Kasus '+c[0]+' · '+c[1]+'</button>').join('');
+  $('presets').querySelectorAll('button').forEach(b=>b.onclick=()=>{
+    const c=CASES[+b.dataset.case-1];
+    activeCase=c[0];
+    $('m').value='36'; $('A').value=fmt(c[2]); $('D').value=fmt(c[3]); $('N').value=fmt(NISAB[c[0]-1]); $('H').checked=!!c[4];
+    calc();
+  });
+}
+function markPreset(){
+  const m=+$('m').value;
+  const same=(c)=>{
+    try{
+      return m===36 && parse($('A').value)===BigInt(c[2]) && parse($('D').value)===BigInt(c[3]) && parse($('N').value)===BigInt(NISAB[c[0]-1]) && (+$('H').checked===1)===!!c[4];
+    }catch(e){return false}
+  };
+  const hit=CASES.find(same);
+  activeCase=hit?hit[0]:0;
+  $('presets').querySelectorAll('button').forEach(b=>b.classList.toggle('on',+b.dataset.case===activeCase));
+}
+function calc(){
+  $('err').textContent='';
+  try{
+    const m=+$('m').value,M=1n<<BigInt(m);
+    const A=parse($('A').value),D=parse($('D').value),N=parse($('N').value),h=$('H').checked?1:0;
+    for(const [k,v] of [['A — aset',A],['D — utang',D],['N — nisab',N]]) if(v>=M) throw new Error(k+' = '+fmt(v)+' tidak muat di '+m+' bit (maksimum '+fmt(M-1n)+'). Naikkan lebar bus m, atau pilih m = 36.');
+    $('range').textContent='Rentang '+m+' bit: 0 sampai '+fmt(M-1n);
+    const r=py?JSON.parse(py.globals.get('zakat')(A.toString(),D.toString(),N.toString(),h,m)):jsModel(A,D,N,h,m);
+    show(r,A,D,N,h,m);
+  }catch(e){$('err').textContent=e.message;$('verdict').textContent='—';$('verdict').className='';$('why').textContent='';}
+  markPreset();
+}
+function show(r,A,D,N,h,m){
+  draw(r,h,A,D,N);
+  const ok=r.wajib===1;
+  $('verdict').textContent=ok?'WAJIB zakat':'TIDAK wajib zakat';
+  $('verdict').className=ok?'yes':'no';
+  let w;
+  if(r.cout===0) w='Utang melebihi aset: C_out = 0. Gerbang AND memblokir hasil, walaupun W tampak besar.';
+  else if(r.G===0) w='Harta bersih W di bawah nisab: G = 0.';
+  else if(!h) w='Harta bersih mencapai nisab, tetapi haul belum terpenuhi.';
+  else w='Harta bersih mencapai nisab, tidak berutang bersih, dan haul terpenuhi.';
+  $('why').textContent=w;
+
+  const conds=[
+    [r.cout===1,'A ≥ D','C_out = '+r.cout+' · A = '+fmt(A)+', D = '+fmt(D)],
+    [r.G===1,'W ≥ N','G = '+r.G+' · W = '+fmt(r.W)+', N = '+fmt(N)],
+    [h===1,'HAUL = 1','HAUL = '+h]
+  ];
+  $('conds').innerHTML=conds.map(c=>'<div class="cond '+(c[0]?'t':'f')+'"><div class="mark">'+(c[0]?'✓':'✗')+'</div><div><b>'+c[1]+'</b><span>'+c[2]+'</span></div></div>').join('');
+
+  const dot=v=>'<span class="dot '+(v?'on':'off')+'"></span>';
+  const rows=[
+    ['<span class="dot num"></span>W = A − D (keluaran subtractor, '+m+' bit)',fmt(r.W)],
+    [dot(r.cout)+'C_out (1 = tidak ada pinjam, A ≥ D)',r.cout],
+    [dot(r.G)+'G (1 = W ≥ N)',r.G],
+    [dot(h)+'HAUL',h],
+    ['<b>'+dot(r.wajib)+'WAJIB = C_out AND G AND HAUL</b>','<b>'+r.wajib+'</b>'],
+    ['Aturan biasa: A ≥ D dan A − D ≥ N dan HAUL = 1',r.plain+(r.plain===r.wajib?'  ✓ sama':'  ✗ BEDA')]
+  ];
+  $('sig').innerHTML=rows.map(x=>'<tr><td>'+x[0]+'</td><td class="n">'+x[1]+'</td></tr>').join('');
+
+  $('trap').innerHTML=(r.cout===0&&r.G===1&&h===1)?'<div class="warn"><b>Jebakan wrap-around (Kasus 3):</b> W = '+fmt(r.W)+' tampak jauh di atas nisab, sehingga comparator saja menjawab G = 1 dan “wajib”. Hanya flag C_out = 0 yang mencegahnya lewat gerbang AND.</div>':'';
+
+  const stats=[
+    ['Jumlah gerbang (9m + 6s + 2, s = m/4)',r.gates],
+    ['Delay terpanjang ke C_out (2m + 2)',r.d_cout],
+    ['Delay terpanjang ke G',r.d_g],
+    ['Delay terpanjang ke WAJIB',r.d_wajib]
+  ];
+  $('stat').innerHTML=stats.map(x=>'<tr><td>'+x[0]+'</td><td class="n">'+x[1]+'</td></tr>').join('');
+  const dl=[
+    ['W siap (2m + 1)',2*m+1],
+    ['C_out siap',r.d_cout],
+    ['G siap',r.d_g],
+    ['WAJIB siap',r.d_wajib]
+  ];
+  const max=r.d_wajib||1;
+  $('delays').innerHTML=dl.map(x=>'<div>'+x[0]+'</div><div class="bar"><i style="width:'+(100*x[1]/max).toFixed(1)+'%"></i></div><div class="v">'+x[1]+'</div>').join('');
+
+  showSlices(r,A,D,N,m);
+}
+function showSlices(r,A,D,N,m){
+  const s=m/4,W=BigInt(r.W),Nb=BigInt(N);
+  const nib=v=>{let o='';for(let i=3;i>=0;i--)o+=((Number(v)>>i)&1);return o};
+  let html='';
+  for(let k=s-1;k>=0;k--){
+    const shift=BigInt(4*k);
+    const w=(W>>shift)&15n, n=(Nb>>shift)&15n;
+    const wb=nib(w), nb=nib(n);
+    let bits='';
+    for(let i=0;i<4;i++) bits+='<span class="'+(wb[i]===nb[i]?'same':'diff')+'">'+wb[i]+'</span>';
+    let nbits='';
+    for(let i=0;i<4;i++) nbits+='<span class="'+(wb[i]===nb[i]?'same':'diff')+'">'+nb[i]+'</span>';
+    const eq=r.slices[k][0],gt=r.slices[k][1];
+    const st=gt?'gt':(eq?'eq':'lt'), stt=gt?'GT':(eq?'EQ':'LT');
+    html+='<div class="sl"><div class="k">s'+k+' · bit '+(4*k+3)+'–'+(4*k)+'</div><div class="who">W</div><div class="bits">'+bits+'</div><div class="who">N</div><div class="bits">'+nbits+'</div><span class="st '+st+'">'+stt+'</span></div>';
+  }
+  $('slices').innerHTML=html;
+}
+function draw(r,h,A,D,N){
+  const set=(id,v)=>{const e=$(id);e.classList.remove('on','off');e.classList.add(v?'on':'off')};
+  set('wC',r.cout);set('wG',r.G);set('wH',h);set('wO',r.wajib);set('bO',r.wajib);
+  set('tC',r.cout);set('tG',r.G);set('tH',h);
+  set('bS',1);set('bC',1);
+  $('tC').textContent='C_out = '+r.cout+(r.cout?' (A ≥ D)':' (utang > aset)');
+  $('tG').textContent='G = '+r.G;$('tH').textContent='HAUL = '+h;
+  $('cW').textContent=fmt(r.W);$('cG').textContent='G = '+r.G;$('cO').textContent='= '+r.wajib;
+  $('vA').textContent=fmt(A);$('vD').textContent=fmt(D);$('vN').textContent=fmt(N);
+  [['cG',r.G],['cO',r.wajib]].forEach(([i,v])=>{const e=$(i);e.classList.remove('on','off');e.classList.add(v?'on':'off')});
+  $('bO').classList.remove('on','off');$('bO').classList.add(r.wajib?'on':'off');
+}
+$('go').onclick=calc;
+$('reset').onclick=()=>{$('A').value='0';$('D').value='0';calc();};
+document.querySelectorAll('button[data-n]').forEach(b=>b.onclick=()=>{$('N').value=fmt(b.dataset.n);calc();});
+['m','A','D','N','H'].forEach(i=>$(i).addEventListener('input',calc));
+setPresets();
+calc();
+(async()=>{try{
+  if(typeof loadPyodide!=='function')throw 0;
+  const p=await Promise.race([loadPyodide({indexURL:'https://cdn.jsdelivr.net/npm/pyodide@0.26.4/'}),new Promise((_,j)=>setTimeout(j,25000))]);
+  p.runPython(PY);py=p;$('eng').textContent='Python (Pyodide) — model gerbang';calc();
+}catch(e){$('eng').textContent='JavaScript cadangan (Pyodide tidak termuat)'}})();
+</script></main></body></html>

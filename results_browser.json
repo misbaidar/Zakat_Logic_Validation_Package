@@ -1,0 +1,26 @@
+[
+ {
+  "mode": "pyodide",
+  "engine": "Python (Pyodide) — model gerbang",
+  "browser": "158.0.8127.107",
+  "presets_ok": 10,
+  "presets_bad": [],
+  "m16_custom_verdict": "WAJIB zakat",
+  "m16_custom_expected": "WAJIB zakat",
+  "range_error_shown": true,
+  "invalid_text_error_shown": true,
+  "page_errors": []
+ },
+ {
+  "mode": "fallback",
+  "engine": "JavaScript cadangan (Pyodide tidak termuat)",
+  "browser": "158.0.8127.107",
+  "presets_ok": 10,
+  "presets_bad": [],
+  "m16_custom_verdict": "WAJIB zakat",
+  "m16_custom_expected": "WAJIB zakat",
+  "range_error_shown": true,
+  "invalid_text_error_shown": true,
+  "page_errors": []
+ }
+]

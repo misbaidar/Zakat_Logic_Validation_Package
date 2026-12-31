@@ -1,0 +1,19 @@
+{
+ "inputs": 10290,
+ "fields": 10,
+ "mismatches_per_field": {
+  "W": 0,
+  "cout": 0,
+  "G": 0,
+  "wajib": 0,
+  "gates": 0,
+  "d_cout": 0,
+  "d_g": 0,
+  "d_wajib": 0,
+  "slices": 0,
+  "plain": 0
+ },
+ "total_mismatches": 0,
+ "errors": 0,
+ "node": "v22.23.5"
+}
