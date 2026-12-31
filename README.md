@@ -51,8 +51,3 @@ The seeds are 20261246 (m = 16), 20261262 (m = 32), 20261266 (m = 36), and 20261
 - Gate counts and delays are theoretical (unit delay, multi-input gates counted as one). No synthesis or hardware measurement was done.
 - Random and finite exhaustive tests are not a formal proof for all 36-bit inputs.
 
-## License and citation
-
-Code: MIT (see `LICENSE`). This is a default suggestion; the authors must confirm the license and the copyright holder before publishing. A Creative Commons license (for example CC BY 4.0) is a common choice for the text and the result files.
-
-Citation: [AUTHORS: add repository URL or DOI here and in the article, Section 2.10].
